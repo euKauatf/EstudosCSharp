@@ -1,0 +1,182 @@
+import type { Dia, Termo } from '../../../tipos.ts'
+import licao from '../licoes/dia-12.md?raw'
+
+export const dia12: Dia = {
+  numero: 12,
+  titulo: 'Web API II: erros, paginação e o cliente',
+  resumo: 'Validação de entrada, ProblemDetails, tratamento global de exceções, paginação, CORS e um cliente consumindo a API.',
+  assunto: 'Web API',
+  intro: [
+    'A API de ontem funciona, mas ainda é difícil de usar: cada erro sai num formato, uma exceção não tratada vaza detalhes técnicos, as listagens não têm limite e o navegador bloqueia páginas web de outra porta. Hoje você transforma a API numa API que qualquer cliente (uma tela web, um app, um programa .NET) consegue consumir com tranquilidade.',
+    'E no fim do dia você passa para o outro lado: uma tela de balcão consumindo a OficinaPro, com os erros da regra de negócio aparecendo na tela, escritos lá no domínio. A tela pode ser um programa console em C# (o caminho principal da lição) ou, se você já conhece, uma página web.',
+  ],
+  estudar: [
+    'Formato × regra: onde cada validação mora',
+    'Data Annotations nos DTOs e o 400 automático do [ApiController]',
+    'ProblemDetails (RFC 9457) e AddProblemDetails',
+    'IExceptionHandler: exceções conhecidas viram 404/422, as desconhecidas viram 500 genérico',
+    '400 × 422 e consistência',
+    'Paginação com limite, ordenação estável e envelope',
+    'CORS: o que é, por que o navegador bloqueia, política específica ou proxy de desenvolvimento',
+    'Um cliente com HttpClient que trata ProblemDetails (e, opcional, o equivalente web)',
+  ],
+  roteiro: [
+    { tempo: '0h00 – 1h30', atividade: 'Ler até "Paginação" fazendo na API de rascunho: validação, ProblemDetails e o tratador global.' },
+    { tempo: '1h30 – 2h30', atividade: 'Ler até o fim. Provocar o erro de CORS de propósito antes de corrigir.' },
+    { tempo: '2h30 – 3h00', atividade: 'Pausa e teste rápido.' },
+    { tempo: '3h00 – 6h30', atividade: 'Tarefas da OficinaPro: validação, erros, paginação e a tela do balcão.' },
+  ],
+  licao,
+  aulas: [
+    { secao: 10, aulas: '205–210', sobre: 'O consumo da API pelo WinForms com HttpClient (PDF 25): o mesmo HttpClient da lição de hoje, com uma tela de janelas.' },
+    { secao: 10, aulas: '211–216', sobre: 'O projeto MVC (PDF 33): filtros pela query string e telas geradas no servidor, para comparar com o caminho API + cliente separado.' },
+  ],
+  leituras: [
+    { titulo: 'Validação de modelo', url: 'https://learn.microsoft.com/pt-br/aspnet/core/mvc/models/validation' },
+    { titulo: 'Tratar erros em APIs (ProblemDetails, IExceptionHandler)', url: 'https://learn.microsoft.com/pt-br/aspnet/core/web-api/handle-errors' },
+    { titulo: 'RFC 9457: Problem Details for HTTP APIs (em inglês)', url: 'https://www.rfc-editor.org/rfc/rfc9457' },
+    { titulo: 'Habilitar CORS no ASP.NET Core', url: 'https://learn.microsoft.com/pt-br/aspnet/core/security/cors' },
+    { titulo: 'CORS no MDN', url: 'https://developer.mozilla.org/pt-BR/docs/Web/HTTP/CORS' },
+    { titulo: 'Proxy do servidor de desenvolvimento do Vite', url: 'https://vite.dev/config/server-options#server-proxy' },
+  ],
+  quiz: [
+    {
+      pergunta: 'Um POST chega com a placa vazia e o DTO tem [Required] na placa. O que acontece com [ApiController]?',
+      opcoes: ['A action roda e o caso de uso recusa', 'A action nem é executada: 400 automático com os erros por campo', 'O EF lança exceção no SaveChanges', '500'],
+      correta: 1,
+      explicacao: 'A validação de modelo acontece antes da action. Com [ApiController], o 400 com ValidationProblemDetails é automático.',
+    },
+    {
+      pergunta: 'A regra "OS entregue não muda de status" deve ficar...',
+      opcoes: ['Só num atributo do DTO', 'No domínio, e a API só traduz a exceção para HTTP', 'No controller', 'Na tela do balcão'],
+      correta: 1,
+      explicacao: 'É regra de negócio: vale para qualquer porta de entrada. A API não decide; ela comunica.',
+    },
+    {
+      pergunta: 'Onde o UseExceptionHandler deve ficar no pipeline?',
+      opcoes: ['No fim, depois do MapControllers', 'No começo, para pegar as exceções de tudo o que vem depois', 'Em qualquer lugar', 'Dentro de cada controller'],
+      correta: 1,
+      explicacao: 'Um middleware só pega exceções das etapas que vêm depois dele. Primeiro no corredor, último a ver a volta.',
+    },
+    {
+      pergunta: 'Por que o tratador devolve false para exceções desconhecidas, em vez de mostrar a mensagem delas?',
+      opcoes: [
+        'Para ficar mais rápido',
+        'Para responder um 500 genérico, sem vazar detalhes internos; o detalhe vai para o log',
+        'Porque o ProblemDetails não aceita',
+        'Para o cliente tentar de novo',
+      ],
+      correta: 1,
+      explicacao: 'Mensagens técnicas e stack traces ajudam um atacante e não ajudam o usuário. Só as exceções feitas para o usuário ler vão no detail.',
+    },
+    {
+      pergunta: 'Por que limitar o tamanho da página com Math.Clamp?',
+      opcoes: ['Exigência do SQL Server', 'Para o cliente não conseguir pedir a tabela inteira com ?tamanho=1000000', 'Para o Skip funcionar', 'Por causa do JSON'],
+      correta: 1,
+      explicacao: 'Quem decide o máximo que a API entrega é a API.',
+    },
+    {
+      pergunta: 'Uma página web em outra porta é bloqueada por CORS, mas a mesma chamada funciona no Swagger, no curl e num console com HttpClient. Por quê?',
+      opcoes: ['O Swagger tem uma senha', 'CORS é uma proteção do navegador para páginas de outra origem; quem roda fora do navegador não aplica', 'A página usa outro protocolo', 'A API detecta de onde vem a chamada e recusa'],
+      correta: 1,
+      explicacao: 'A API respondeu. Quem escondeu a resposta da sua página foi o navegador, por falta de autorização da origem.',
+    },
+    {
+      pergunta: 'Com um proxy de desenvolvimento (como o do Vite), por que não é preciso configurar CORS na API?',
+      opcoes: ['O proxy desliga o CORS do navegador', 'A página chama a própria origem, e o servidor de desenvolvimento repassa para a API: para o navegador, é tudo uma origem só', 'O proxy adiciona os cabeçalhos', 'Não é verdade, ainda é preciso'],
+      correta: 1,
+      explicacao: 'CORS só entra em cena com origens diferentes. O proxy faz a chamada entre servidores, fora do navegador.',
+    },
+  ],
+  tarefas: [
+    {
+      id: 'd12-validacao',
+      titulo: 'Entrada validada na porta',
+      nivel: 'facil',
+      exercita: ['Data Annotations', 'ValidationProblemDetails'],
+      resumo: 'Não quero dado malformado chegando nos casos de uso. Quem manda lixo recebe de volta o que está errado, campo por campo.',
+      criterios: [
+        'Abrir OS: placa com 7 caracteres, km não negativa, pelo menos um item, quantidade de cada item entre 1 e 100, pelo menos um mecânico',
+        'Mensagens em português, que o balconista entenda',
+        'Um POST com vários problemas devolve 400 com todos os erros de uma vez',
+        'O arquivo .http ganha requisições de exemplo para os erros',
+      ],
+      dica: 'Lista vazia não é "nula": veja qual atributo exige uma quantidade mínima de elementos.',
+    },
+    {
+      id: 'd12-erros',
+      titulo: 'Erros num formato só',
+      nivel: 'desafio',
+      exercita: ['ProblemDetails', 'IExceptionHandler', 'ambientes'],
+      resumo:
+        'Quero que a tela do balcão trate qualquer erro da API do mesmo jeito. E não quero, nunca, mensagem técnica do servidor aparecendo para o cliente.',
+      criterios: [
+        'Uma exceção da Aplicação para "não encontrado"; os casos de uso a usam no lugar de devolver nulo onde fizer sentido',
+        'Tratador global: não encontrado → 404, regra de negócio → 422 (ou 400, se você justificar), sempre em ProblemDetails com a mensagem',
+        'Nenhuma action tem try/catch',
+        'Um 404 de rota inexistente também sai em ProblemDetails',
+        'Rodando com o ambiente Production, um erro inesperado (provoque um) devolve 500 sem mensagem técnica; o detalhe aparece no log',
+      ],
+      dica: 'Para rodar em Production localmente, mude a variável de ambiente no launchSettings ou passe pela linha de comando. Lembre de voltar.',
+    },
+    {
+      id: 'd12-paginacao',
+      titulo: 'Lista de OS paginada',
+      nivel: 'medio',
+      exercita: ['FromQuery', 'Skip/Take', 'CountAsync', 'envelope'],
+      resumo: 'A oficina já tem muitas OS. A lista do balcão precisa vir em páginas, com filtros.',
+      criterios: [
+        'Filtros opcionais: status, parte do nome do cliente, placa',
+        'Página e tamanho pela query string, com padrão de 20 e máximo de 50',
+        'Ordem: as mais recentes primeiro, com desempate estável',
+        'Resposta com os itens, o total de registros, a página atual e o total de páginas',
+      ],
+      dica: 'O total deve considerar os filtros, não a tabela inteira.',
+    },
+    {
+      id: 'd12-cors',
+      titulo: 'Preparar a API para uma tela web',
+      nivel: 'facil',
+      exercita: ['CORS', 'configuração'],
+      resumo: 'Hoje o balcão pode ser um programa console, mas um dia vai ter uma tela web, em outra porta. A API precisa aceitar essa tela, e só ela.',
+      criterios: [
+        'Uma política de CORS com as origens autorizadas lidas da configuração (não fixas no código)',
+        'Nenhuma política que aceite qualquer origem',
+        'Em NOTAS.md: com as suas palavras, por que um cliente console com HttpClient não precisa de CORS e uma página web precisa',
+        'Se a sua tela do balcão for web: um print (ou a mensagem copiada) do erro de CORS antes da correção, em NOTAS.md. Se usar um proxy de desenvolvimento em vez de CORS, justifique a escolha',
+      ],
+      dica: 'Configuração tem seção própria no appsettings. Uma lista de origens permitidas cabe lá.',
+    },
+    {
+      id: 'd12-front',
+      titulo: 'Tela do balcão',
+      nivel: 'desafio',
+      exercita: ['HttpClient', 'cliente tipado', 'ProblemDetails no cliente'],
+      resumo:
+        'Quero uma tela de balcão que fale com a API: ver as OS, abrir a ficha e abrir uma OS nova. Pode ser um programa console em C# com HttpClient (como na lição) ou, se você já trabalha com web, uma página (React, Angular ou outra). A regra é a mesma: a tela só conversa com a API, nunca com o banco.',
+      criterios: [
+        'Um projeto separado na solution (ou uma pasta separada, se for web), que não referencia os projetos Dominio, Aplicacao nem Infra',
+        'Lista de OS paginada, com filtro de status e navegação entre páginas',
+        'Escolher uma OS mostra a ficha completa, com o total em reais',
+        'Abrir OS usando o catálogo de serviços e mecânicos que vem da API',
+        'Erros de validação mostram cada campo com a sua mensagem; erros de regra mostram a mensagem do domínio',
+        'Tipos próprios do cliente que espelham o JSON da API (records em C#, ou tipos sem any numa tela web)',
+      ],
+      dica: 'Um único ponto do cliente que lê a resposta de erro e a transforma em algo fácil de mostrar deixa todas as telas simples. Na lição, é o record Problema.',
+    },
+  ],
+}
+
+export const termos12: Termo[] = [
+  { termo: 'Data Annotations (validação)', dia: 12, definicao: 'Atributos como [Required] e [Range] nos DTOs, conferidos antes da action.' },
+  { termo: 'ProblemDetails', dia: 12, definicao: 'Formato padrão (RFC 9457) de erro em APIs: type, title, status, detail, instance.', frontend: 'O formato de erro único que o front sempre quis: um tipo e um tratamento para todas as telas.' },
+  { termo: 'ValidationProblemDetails', dia: 12, definicao: 'ProblemDetails com o campo errors: nome do campo → lista de mensagens.' },
+  { termo: 'IExceptionHandler', dia: 12, definicao: 'Interface do .NET 8+ para tratar exceções globalmente e escrever a resposta.' },
+  { termo: '422 Unprocessable Content', dia: 12, definicao: 'Requisição válida e entendida, mas que viola uma regra.' },
+  { termo: 'Paginação', dia: 12, definicao: 'Devolver uma listagem em partes (página e tamanho), com o total para montar os controles.' },
+  { termo: 'Envelope', dia: 12, definicao: 'Objeto que embrulha os itens com metadados (total, página).' },
+  { termo: 'Origem', dia: 12, definicao: 'Protocolo + domínio + porta. http://localhost:5173 e https://localhost:7001 são origens diferentes.' },
+  { termo: 'CORS', dia: 12, definicao: 'Mecanismo pelo qual o servidor autoriza páginas de outras origens a lerem suas respostas no navegador.' },
+  { termo: 'Proxy de desenvolvimento', dia: 12, definicao: 'O servidor que entrega a página web em desenvolvimento (como o do Vite) repassa /api para a API, deixando página e API na mesma origem.' },
+  { termo: 'NaoEncontradoException', dia: 12, definicao: 'Exceção da Aplicação para recurso inexistente; o tratador global a transforma em 404.' },
+]

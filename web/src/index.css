@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+/* escuro: aplica a classe só no tema preto (ex.: escuro:text-amber-300) */
+@custom-variant escuro (&:where([data-tema="preto"], [data-tema="preto"] *));
+
+/* As cores do site vêm de variáveis, e cada tema (branco, rosa, preto) troca os valores.
+   O tema é escolhido pelo usuário logado: <html data-tema="...">. */
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-borda: var(--borda);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-destaque: var(--destaque);
+  --color-destaque-forte: var(--destaque-forte);
+  --color-destaque-claro: var(--destaque-claro);
+  --color-sobre-destaque: var(--sobre-destaque);
+  --color-codigo: var(--codigo);
+  --color-codigo-borda: var(--codigo-borda);
+}
+
+:root,
+[data-tema="branco"] {
+  --fundo: #fbfaf7;
+  --superficie: #ffffff;
+  --borda: #e6e2da;
+  --texto: #1d1b18;
+  --suave: #67625a;
+  --destaque: #3b4fd8;
+  --destaque-forte: #2a3bb0;
+  --destaque-claro: #e9ecfc;
+  --sobre-destaque: #ffffff;
+  --codigo: #1e1e24;
+  --codigo-borda: #2e2e36;
+  color-scheme: light;
+}
+
+[data-tema="rosa"] {
+  --fundo: #fdf6f8;
+  --superficie: #ffffff;
+  --borda: #f0d5df;
+  --texto: #34101f;
+  --suave: #84566a;
+  --destaque: #bf1f63;
+  --destaque-forte: #96124a;
+  --destaque-claro: #fbe3ec;
+  --sobre-destaque: #ffffff;
+  --codigo: #2a1420;
+  --codigo-borda: #42202f;
+  color-scheme: light;
+}
+
+[data-tema="preto"] {
+  --fundo: #0b0b0c;
+  --superficie: #141416;
+  --borda: #2a2a2e;
+  --texto: #ececea;
+  --suave: #9b9b9f;
+  --destaque: #a6e33f;
+  --destaque-forte: #c4f27a;
+  --destaque-claro: #1d2612;
+  --sobre-destaque: #0b0b0c;
+  --codigo: #050505;
+  --codigo-borda: #2a2a2e;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 15px;
+}
+
+@media (min-width: 640px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+/* Fundo com pontinhos, numa camada fixa atrás do conteúdo. */
+.fundo-decorado {
+  position: relative;
+  isolation: isolate;
+}
+
+.fundo-decorado::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in oklab, var(--texto) 11%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* sem ligaduras: ">=" tem que aparecer como ">=", não como "≥", senão o iniciante digita o símbolo errado */
+code,
+pre,
+.font-mono {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* contorno bem visível para quem navega pelo teclado (Tab) */
+:focus-visible {
+  outline: 2.5px solid var(--destaque);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+/* ---------- Líquido do progresso ---------- */
+.onda {
+  animation: onda 3.2s linear infinite;
+}
+
+.onda-lenta {
+  animation-duration: 5.5s;
+  animation-direction: reverse;
+}
+
+@keyframes onda {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-200px);
+  }
+}
+
+/* o nível sobe com um leve "balanço" quando uma questão é marcada */
+.liquido-nivel {
+  transition: transform 1.4s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+
+/* conteúdo do dia entra suavemente ao trocar de página */
+.entrada {
+  animation: entrada 0.35s ease-out both;
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* destaque rápido na questão aberta pelo "Continuar" */
+.realce {
+  animation: realce 1.8s ease-out;
+}
+
+@keyframes realce {
+  0%,
+  35% {
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--destaque) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onda,
+  .realce,
+  .entrada {
+    animation: none;
+  }
+  .liquido-nivel {
+    transition: none;
+  }
+}

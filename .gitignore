@@ -1,0 +1,17 @@
+node_modules/
+.vs/
+.vercel/
+*.local.txt
+
+# .NET
+bin/
+obj/
+
+# Banco SQLite local
+*.db
+*.db-shm
+*.db-wal
+
+# Build do front (gerado por npm run build)
+api/wwwroot/
+web/dist/
